@@ -1,0 +1,128 @@
+# 海上场景调试配置
+# 降低检测阈值，禁用图像预处理，用于排查检测问题
+
+# 摄像头配置
+camera:
+  left:
+    rtsp_url: "rtsp://admin:gjc200205@169.254.96.47:554/stream1"
+    width: 1920
+    height: 1080
+    fps: 30
+  right:
+    rtsp_url: "rtsp://admin:gjc200205@169.254.110.175:554/stream1"
+    width: 1920
+    height: 1080
+    fps: 30
+  buffer_size: 1
+  skip_frames: 2
+
+# 海上场景图像预处理 - 调试模式：全部禁用
+image_preprocessing:
+  enable_dehazing: false          # 暂时禁用去雾
+  enable_contrast_enhancement: false  # 暂时禁用对比度增强
+  enable_glare_reduction: false   # 暂时禁用眩光减少
+  clahe_clip_limit: 3.0
+  clahe_grid_size: 8
+  dehazing_omega: 0.85
+  dehazing_t0: 0.1
+
+# 标定参数
+calibration:
+  file_path: "data/calibration/stereo_calibration.yaml"
+  focal_length: 1186.92
+  baseline: 0.858588
+
+# YOLOv8检测配置 - 调试模式：超低阈值，不限制类别
+detection:
+  model_path: "yolov8x.pt"
+  confidence_threshold: 0.05      # 超低阈值，检测所有可能物体
+  iou_threshold: 0.45
+  # 调试模式：检测所有类别（不限制）
+  classes_to_detect: null         # null = 检测所有80类
+  min_object_size: 10
+  use_multi_scale: true
+  process_resolution_high: true
+
+# 多目标跟踪配置
+tracking:
+  enable_tracking: true
+  tracker_type: "bytetrack"
+  track_buffer: 30
+  match_threshold: 0.8
+  min_box_area: 100
+  mot20: false
+
+# 立体匹配配置
+stereo:
+  method: "SGBM"
+  min_disparity: 0
+  num_disparities: 256
+  block_size: 7
+  speckle_window_size: 100
+  speckle_range: 32
+  disp12_max_diff: 1
+  uniqueness_ratio: 10
+  pre_filter_cap: 63
+  use_wls_filter: true
+  wls_lambda: 8000.0
+  wls_sigma: 1.5
+
+# 深度计算配置
+depth:
+  min_depth: 1.0
+  max_depth: 500.0
+  depth_smoothing_window: 7
+  outlier_rejection: true
+  use_median_filter: true
+
+# 测速配置
+speed:
+  max_history: 15
+  fps: 30
+  speed_threshold: 0.2
+  smoothing_factor: 0.7
+
+# 方向检测配置
+direction:
+  min_points: 5
+  direction_threshold: 15.0
+  turn_angle_threshold: 30.0
+
+# 性能配置
+performance:
+  process_width: 1280
+  process_height: 720
+  display_width: 1920
+  display_height: 1080
+  detection_interval: 1
+  stereo_interval: 2
+  use_gpu: true
+  gpu_device: 0
+
+# 显示配置
+display:
+  show_detection: true
+  show_disparity: false
+  show_depth: false
+  show_speed: true
+  show_direction: true
+  show_tracking_id: true
+  show_maritime_info: true
+  highlight_persons: true
+  highlight_boats: true
+  alert_distance_threshold: 50.0
+
+# 日志配置
+logging:
+  level: "INFO"
+  file_path: "logs/maritime_app.log"
+  max_file_size: 10MB
+  backup_count: 5
+  enable_maritime_events: true
+
+# 告警配置
+alerts:
+  enable_alerts: true
+  person_overboard_detection: true
+  collision_warning_distance: 30.0
+  min_alert_interval: 5.0

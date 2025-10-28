@@ -1,0 +1,77 @@
+# 双目摄像头项目配置
+
+# 摄像头配置
+camera:
+  left:
+    rtsp_url: "rtsp://admin:gjc200205@169.254.96.47:554/stream1"
+    width: 1920
+    height: 1080
+    fps: 30
+  right:
+    rtsp_url: "rtsp://admin:gjc200205@169.254.110.175:554/stream1"
+    width: 1920
+    height: 1080
+    fps: 30
+  # 性能优化选项
+  buffer_size: 1  # RTSP缓冲区大小（1=最低延迟）
+  skip_frames: 2  # 跳过的旧帧数量（2=丢弃2帧保留最新）
+
+# 标定参数
+calibration:
+  file_path: "data/calibration/stereo_calibration.yaml"
+  # 注意：实际焦距和基线从标定文件读取，这里仅为备用值
+  focal_length: 1186.92  # 像素（新标定值，重投影误差0.25px）
+  baseline: 0.858588    # 米（新标定值）
+
+# YOLOv8检测配置
+detection:
+  model_path: "yolov8n.pt"
+  confidence_threshold: 0.2  # 降低到0.2以检测更多物体
+  iou_threshold: 0.5
+  classes_to_detect: null  # null = 检测所有类别
+
+# 立体匹配配置 - 针对低纹理场景优化 + WLS滤波
+stereo:
+  method: "SGBM"
+  min_disparity: 0
+  num_disparities: 128      # 降到128减少搜索空间（最小测距7.96m）
+  block_size: 5             # 降到5提高对小特征的敏感度
+  speckle_window_size: 50   # 减小以保留更多匹配
+  speckle_range: 16         # 适中的过滤
+  disp12_max_diff: -1       # 禁用左右一致性检查（增加匹配点）
+  uniqueness_ratio: 5       # 进一步降低阈值
+  pre_filter_cap: 31        # 降低预滤波以保留更多细节
+  use_wls_filter: true      # 启用WLS滤波改善深度图质量
+  # 测距范围（新标定）：
+  # - 256视差 → 最小3.98m
+  # - 192视差 → 最小5.31m
+  # - 128视差 → 最小7.96m
+
+# 测速配置
+speed:
+  max_history: 10
+  fps: 30
+  speed_threshold: 0.1  # 米/秒，低于此值认为静止
+
+# 方向检测配置
+direction:
+  min_points: 3
+  direction_threshold: 10.0  # 像素位移阈值
+  turn_angle_threshold: 30.0  # 转弯角度阈值
+
+# 显示配置
+display:
+  show_detection: true
+  show_disparity: false
+  show_depth: false
+  show_speed: true
+  show_direction: true
+  window_width: 1280
+  window_height: 720
+
+# 日志配置
+logging:
+  level: "INFO"
+  file_path: "logs/app.log"
+  max_file_size: 10MB
+  backup_count: 5

@@ -1,0 +1,6 @@
+nul
+
+# YOLO 模型文件 (太大，需要单独下载)
+*.pt
+*.weights
+*.onnx

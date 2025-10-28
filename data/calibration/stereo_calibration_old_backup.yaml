@@ -1,0 +1,51 @@
+# Stereo Camera Calibration Parameters
+# Generated from MATLAB stereo calibration
+# Date: 24-Oct-2025 19:08:35
+
+baseline: 0.853108  # meters
+focal_length: 1173.737653  # pixels (average)
+
+image_size:
+  width: 1920
+  height: 1080
+
+left_camera:
+  camera_matrix:
+    rows: 3
+    cols: 3
+    data: [1162.995590, 0.000000, 952.046693,
+           0.000000, 1178.912466, 548.677845,
+           0.000000, 0.000000, 1.000000]
+  distortion_coefficients:
+    k1: -0.373785
+    k2: 0.111937
+    k3: 0.0
+    p1: 0.000000
+    p2: 0.000000
+
+right_camera:
+  camera_matrix:
+    rows: 3
+    cols: 3
+    data: [1169.176259, 0.000000, 933.789213,
+           0.000000, 1183.866296, 505.754798,
+           0.000000, 0.000000, 1.000000]
+  distortion_coefficients:
+    k1: -0.355202
+    k2: 0.099186
+    k3: 0.0
+    p1: 0.000000
+    p2: 0.000000
+
+stereo:
+  rotation_matrix:
+    rows: 3
+    cols: 3
+    data: [0.999977, -0.004855, 0.004655,
+           0.004765, 0.999807, 0.019064,
+           -0.004747, -0.019041, 0.999807]
+  translation_vector:
+    data: [-852.066308, -7.113945, -41.544788]  # millimeters
+
+calibration_quality:
+  mean_reprojection_error: 0.659355  # pixels

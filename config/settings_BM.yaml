@@ -1,0 +1,68 @@
+# 双目摄像头项目配置 - BM算法版本
+# 如果SGBM失败，使用这个配置
+
+# 摄像头配置
+camera:
+  left:
+    rtsp_url: "rtsp://admin:gjc200205@169.254.96.47:554/stream1"
+    width: 1920
+    height: 1080
+    fps: 30
+  right:
+    rtsp_url: "rtsp://admin:gjc200205@169.254.110.175:554/stream1"
+    width: 1920
+    height: 1080
+    fps: 30
+  buffer_size: 1
+  skip_frames: 2
+
+# 标定参数
+calibration:
+  file_path: "data/calibration/stereo_calibration.yaml"
+  focal_length: 1173.74
+  baseline: 0.853108
+
+# YOLOv8检测配置
+detection:
+  model_path: "yolov8n.pt"
+  confidence_threshold: 0.5
+  iou_threshold: 0.5
+  classes_to_detect: ["person", "car", "bicycle", "motorcycle", "bus", "truck"]
+
+# 立体匹配配置 - BM算法
+stereo:
+  method: "BM"  # 使用BM算法，比SGBM快且对大视差更稳定
+  min_disparity: 0
+  num_disparities: 448  # BM可以处理更大的视差范围
+  block_size: 21        # BM需要更大的块（必须是奇数）
+  speckle_window_size: 200
+  speckle_range: 32
+
+# 测速配置
+speed:
+  max_history: 10
+  fps: 30
+  speed_threshold: 0.1
+
+# 方向检测配置
+direction:
+  min_points: 3
+  direction_threshold: 10.0
+  turn_angle_threshold: 30.0
+
+# 显示配置
+display:
+  show_detection: true
+  show_disparity: false
+  show_depth: false
+  show_speed: true
+  show_direction: true
+  window_width: 1280
+  window_height: 720
+
+# 日志配置
+logging:
+  level: "INFO"
+  file_path: "logs/app.log"
+  max_file_size: 10MB
+  backup_count: 5

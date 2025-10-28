@@ -1,0 +1,140 @@
+# 海上远距离多目标场景专用配置
+# 针对船只、人物、多物体检测和跟踪优化
+
+# 摄像头配置
+camera:
+  left:
+    rtsp_url: "rtsp://admin:gjc200205@169.254.96.47:554/stream1"
+    width: 1920
+    height: 1080
+    fps: 30
+  right:
+    rtsp_url: "rtsp://admin:gjc200205@169.254.110.175:554/stream1"
+    width: 1920
+    height: 1080
+    fps: 30
+  # 性能优化选项
+  buffer_size: 1  # RTSP缓冲区大小（1=最低延迟）
+  skip_frames: 2  # 跳过的旧帧数量
+
+# 海上场景图像预处理
+image_preprocessing:
+  enable_dehazing: true  # 去雾处理
+  enable_contrast_enhancement: true  # 对比度增强
+  enable_glare_reduction: true  # 减少水面反射眩光
+  clahe_clip_limit: 3.0  # CLAHE对比度限制
+  clahe_grid_size: 8  # CLAHE网格大小
+  dehazing_omega: 0.85  # 去雾参数
+  dehazing_t0: 0.1  # 去雾最小透射率
+
+# 标定参数
+calibration:
+  file_path: "data/calibration/stereo_calibration.yaml"
+  focal_length: 1186.92  # 像素（新标定值）
+  baseline: 0.858588    # 米（新标定值）
+
+# YOLOv8检测配置 - 海上场景优化
+detection:
+  model_path: "yolov8x.pt"  # 使用超大模型（最高精度，最强远距离检测能力）
+  confidence_threshold: 0.08  # 降低阈值检测更多物体（可根据需要调整0.05-0.3）
+  iou_threshold: 0.45
+  # 海上场景重点类别：人、船、救生衣等
+  maritime_classes:
+    - "person"  # 人（COCO: 0）
+    - "boat"    # 船只（COCO: 8）
+    # 可添加更多海上相关类别
+  classes_to_detect: null  # null = 检测所有80类物体，不进行类别过滤
+  # 远距离检测优化
+  min_object_size: 10  # 最小物体尺寸（像素）
+  use_multi_scale: true  # 多尺度检测
+  process_resolution_high: true  # 使用更高的处理分辨率
+
+# 多目标跟踪配置
+tracking:
+  enable_tracking: true
+  tracker_type: "bytetrack"  # ByteTrack跟踪算法
+  track_buffer: 30  # 跟踪缓冲帧数
+  match_threshold: 0.8  # 匹配阈值
+  min_box_area: 100  # 最小检测框面积
+  mot20: false  # 是否使用MOT20设置
+
+# 立体匹配配置 - 远距离优化
+stereo:
+  method: "SGBM"
+  # 远距离测距需要更大的视差范围
+  min_disparity: 0
+  num_disparities: 256      # 增加到256以支持远距离（最小约4米）
+  block_size: 7             # 增加块大小以应对远距离大物体
+  # P1和P2将根据block_size自动计算
+  speckle_window_size: 100  # 增加以提高远距离稳定性
+  speckle_range: 32         # 适当增加
+  disp12_max_diff: 1        # 启用左右一致性检查提高质量
+  uniqueness_ratio: 10      # 提高以减少误匹配
+  pre_filter_cap: 63        # 标准值
+  use_wls_filter: true      # WLS滤波改善深度质量
+  wls_lambda: 8000.0        # WLS平滑参数
+  wls_sigma: 1.5            # WLS颜色敏感度
+
+# 深度计算配置
+depth:
+  min_depth: 1.0  # 最小深度（米）
+  max_depth: 500.0  # 最大深度（米），海上场景需要更远
+  depth_smoothing_window: 7  # 深度平滑窗口
+  outlier_rejection: true  # 异常值剔除
+  use_median_filter: true  # 使用中值滤波
+
+# 测速配置 - 海上场景
+speed:
+  max_history: 15  # 增加历史记录以应对海浪晃动
+  fps: 30
+  speed_threshold: 0.2  # 米/秒，海上物体相对运动较慢
+  smoothing_factor: 0.7  # 速度平滑系数（0-1）
+
+# 方向检测配置
+direction:
+  min_points: 5  # 增加最小点数以提高稳定性
+  direction_threshold: 15.0  # 增加像素位移阈值
+  turn_angle_threshold: 30.0  # 转弯角度阈值
+
+# 性能和显示配置
+performance:
+  # 处理分辨率 - 更高的分辨率以检测远距离小物体
+  process_width: 1280  # 从640提高到1280
+  process_height: 720  # 从360提高到720
+  display_width: 1920
+  display_height: 1080
+  detection_interval: 1  # 每帧都检测
+  stereo_interval: 2  # 每2帧计算立体匹配
+  # GPU加速
+  use_gpu: true
+  gpu_device: 0
+
+# 显示配置
+display:
+  show_detection: true
+  show_disparity: false
+  show_depth: false
+  show_speed: true
+  show_direction: true
+  show_tracking_id: true  # 显示跟踪ID
+  show_distance: true
+  # 海上场景专用显示
+  show_maritime_info: true  # 显示海上特定信息
+  highlight_persons: true  # 高亮显示人物
+  highlight_boats: true  # 高亮显示船只
+  alert_distance_threshold: 50.0  # 距离预警阈值（米）
+
+# 日志配置
+logging:
+  level: "INFO"
+  file_path: "logs/maritime_app.log"
+  max_file_size: 10MB
+  backup_count: 5
+  enable_maritime_events: true  # 记录海上特定事件
+
+# 告警配置
+alerts:
+  enable_alerts: true
+  person_overboard_detection: true  # 落水检测
+  collision_warning_distance: 30.0  # 碰撞预警距离（米）
+  min_alert_interval: 5.0  # 最小告警间隔（秒）
